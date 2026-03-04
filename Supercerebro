@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<title>SuperCerebro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+font-family:'Baloo 2',cursive;
+background:linear-gradient(#60a5fa,#1e3a8a);
+color:white;
+text-align:center;
+overflow-x:hidden;
+}
+
+/* HEADER */
+
+header{
+font-size:36px;
+padding:20px;
+}
+
+/* PANTALLAS */
+
+.screen{
+display:none;
+padding:30px;
+}
+
+.active{
+display:block;
+}
+
+/* TARJETAS */
+
+.card{
+background:white;
+color:#1e293b;
+padding:25px;
+border-radius:25px;
+max-width:750px;
+margin:auto;
+box-shadow:0 10px 40px rgba(0,0,0,0.25);
+font-size:20px;
+line-height:1.6;
+}
+
+/* BOTONES */
+
+button{
+font-family:'Baloo 2',cursive;
+background:#f59e0b;
+border:none;
+padding:14px 24px;
+margin:12px;
+font-size:18px;
+border-radius:15px;
+cursor:pointer;
+color:white;
+box-shadow:0 6px 0 #b45309;
+transition:0.2s;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+button:active{
+transform:translateY(3px);
+box-shadow:0 3px 0 #b45309;
+}
+
+/* HEROE */
+
+.hero{
+font-size:90px;
+margin:20px;
+}
+
+/* CIUDAD */
+
+.city{
+font-size:120px;
+animation:float 4s infinite ease-in-out;
+}
+
+@keyframes float{
+0%{transform:translateY(0)}
+50%{transform:translateY(-10px)}
+100%{transform:translateY(0)}
+}
+
+/* MEMORIA */
+
+.grid{
+display:grid;
+grid-template-columns:repeat(4,90px);
+grid-template-rows:repeat(4,90px);
+gap:10px;
+justify-content:center;
+margin-top:20px;
+}
+
+.cell{
+background:#1e293b;
+height:90px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:35px;
+border-radius:15px;
+cursor:pointer;
+}
+
+/* SOPA DE LETRAS */
+
+.wordgrid{
+display:grid;
+grid-template-columns:repeat(10,35px);
+gap:4px;
+justify-content:center;
+margin-top:20px;
+}
+
+.wordcell{
+background:#1e293b;
+height:35px;
+width:35px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:18px;
+border-radius:6px;
+cursor:pointer;
+user-select:none;
+transition:0.2s;
+}
+
+.wordcell:hover{
+background:#334155;
+}
+
+.wordcell.selected{
+background:#facc15;
+color:black;
+transform:scale(1.1);
+}
+
+.wordcell.found{
+background:#22c55e;
+color:white;
+animation:foundpop 0.3s ease;
+}
+
+@keyframes foundpop{
+0%{transform:scale(1)}
+50%{transform:scale(1.3)}
+100%{transform:scale(1)}
+}
+
+/* PUNTOS */
+
+.score{
+font-size:22px;
+color:#fde047;
+}
+
+/* ESTRELLAS */
+
+.star{
+position:fixed;
+font-size:25px;
+animation:star 1s forwards;
+}
+
+@keyframes star{
+0%{opacity:1;transform:scale(1)}
+100%{opacity:0;transform:scale(2)}
+}
+
+/* TEXTO ANIMADO */
+
+.typewriter{
+border-right:3px solid black;
+display:inline-block;
+white-space:pre-wrap;
+min-height:120px;
+}
+
+/* CEREBRO INTERACTIVO */
+
+.brain-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+max-width:900px;
+margin:auto;
+}
+
+.brain-card{
+background:white;
+color:#1e293b;
+border-radius:20px;
+padding:15px;
+cursor:pointer;
+box-shadow:0 8px 25px rgba(0,0,0,0.2);
+transition:transform .2s;
+}
+
+.brain-card:hover{
+transform:scale(1.05);
+}
+
+.brain-card img{
+width:150px;
+}
+
+.brain-power{
+display:none;
+margin-top:10px;
+font-size:18px;
+line-height:1.4;
+animation:fade .4s ease;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+.comic{
+position:fixed;
+top:40%;
+left:50%;
+transform:translate(-50%,-50%);
+background:#facc15;
+color:#000;
+font-size:50px;
+padding:20px 40px;
+border-radius:20px;
+border:5px solid black;
+box-shadow:0 10px 20px rgba(0,0,0,0.4);
+animation:comicpop 1s ease forwards;
+z-index:999;
+}
+
+@keyframes comicpop{
+0%{transform:translate(-50%,-50%) scale(0)}
+60%{transform:translate(-50%,-50%) scale(1.2)}
+100%{transform:translate(-50%,-50%) scale(1)}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+🧠 SuperCerebro
+</header>
+
+<div class="score">⭐ Puntos: <span id="score">0</span></div>
+
+<!-- HISTORIA -->
+
+<div id="start" class="screen active">
+
+<div class="card">
+
+<h2>Un cuento especial</h2>
+
+<p id="story" class="typewriter"></p>
+
+</div>
+
+<button onclick="next('hero')">Continuar</button>
+
+</div>
+
+<!-- HEROE -->
+
+<div id="hero" class="screen">
+
+<h2>Elige tu superhéroe</h2>
+
+<div id="avatar" class="hero">🦸</div>
+
+<button onclick="setHero('🦸')">Superhéroe</button>
+<button onclick="setHero('🧠')">Genio</button>
+<button onclick="setHero('🦾')">Cyborg</button>
+<button onclick="setHero('🧑‍🚀')">Explorador</button>
+
+<br>
+
+<button onclick="next('city')">Entrar a la ciudad</button>
+
+</div>
+
+<!-- CIUDAD -->
+
+<div id="city" class="screen">
+
+<h2>Ciudad del Cerebro</h2>
+
+<div class="city">🏙️</div>
+
+<div class="card">
+
+Esta ciudad guarda los secretos del cerebro.
+
+Explora cada misión para descubrir tus poderes.
+
+</div>
+
+<button onclick="next('brain')">🧠 Explorar cerebro</button>
+<button onclick="startMemory()">🧩 Juego memoria</button>
+<button onclick="startWords()">🔤 Sopa de letras</button>
+<button onclick="next('powers')">⚡ Tus poderes</button>
+<button onclick="startEmotion()">😊 Juego emociones</button>
+
+</div>
+
+<!-- CEREBRO -->
+
+<div id="brain" class="screen">
+
+<h2>🧠 Descubre los poderes de tu cerebro</h2>
+
+<div class="brain-grid">
+
+<div class="brain-card" onclick="toggleBrain('amygdala')">
+
+<img src="https://cdn-icons-png.flaticon.com/512/3771/3771429.png">
+
+<h3>Amígdala</h3>
+
+<div id="amygdala" class="brain-power">
+
+✨ <b>Poder emocional</b>
+
+La amígdala ayuda a reconocer emociones y reaccionar a situaciones importantes.
+
+En algunos cerebros con autismo esta parte puede reaccionar más fuerte a sonidos o emociones.
+
+</div>
+
+</div>
+
+<div class="brain-card" onclick="toggleBrain('prefrontal')">
+
+<img src="https://cdn-icons-png.flaticon.com/512/3771/3771431.png">
+
+<h3>Corteza Prefrontal</h3>
+
+<div id="prefrontal" class="brain-power">
+
+✨ <b>Poder de pensamiento</b>
+
+Ayuda a planear, resolver problemas y tomar decisiones.
+
+</div>
+
+</div>
+
+<div class="brain-card" onclick="toggleBrain('basal')">
+
+<img src="https://cdn-icons-png.flaticon.com/512/3771/3771428.png">
+
+<h3>Ganglios Basales</h3>
+
+<div id="basal" class="brain-power">
+
+✨ <b>Poder de concentración</b>
+
+Ayudan a concentrarte mucho en temas que te gustan.
+
+</div>
+
+</div>
+
+<div class="brain-card" onclick="toggleBrain('cerebellum')">
+
+<img src="https://cdn-icons-png.flaticon.com/512/3771/3771430.png">
+
+<h3>Cerebelo</h3>
+
+<div id="cerebellum" class="brain-power">
+
+✨ <b>Poder de aprendizaje</b>
+
+Ayuda a coordinar movimientos y aprender habilidades.
+
+</div>
+
+</div>
+
+</div>
+
+<br>
+
+<button onclick="next('city')">Volver a la ciudad</button>
+
+</div>
+
+<!-- PODERES -->
+
+<div id="powers" class="screen">
+
+<h2>⭐ Dispara al villano para descubrir tu poder</h2>
+
+<div id="villainArea" style="margin-top:40px;font-size:70px;"></div>
+
+<div id="powerText" style="
+margin-top:30px;
+font-size:30px;
+color:white;
+font-weight:bold;
+"></div>
+
+<button onclick="startPowers()">Comenzar misión</button>
+
+<button onclick="next('city')">Volver</button>
+
+</div>
+
+<!-- MEMORIA -->
+
+<div id="memory" class="screen">
+
+<h2>Memorama</h2>
+
+<div id="memoryGrid" class="grid"></div>
+
+<button onclick="next('city')">Volver</button>
+
+</div>
+
+<!-- SOPA -->
+
+<div id="words" class="screen">
+
+<h2>🦹 Derrota a los villanos encontrando las palabras</h2>
+
+<div id="wordList" style="font-size:22px; margin-bottom:20px;"></div>
+
+<div id="wordgrid" class="wordgrid"></div>
+
+<button onclick="next('city')">Volver</button>
+
+</div>
+
+<!-- EMOCIONES -->
+
+<div id="emotion" class="screen">
+
+<h2>¿Qué emoción ves?</h2>
+
+<div style="font-size:80px" id="face">🙂</div>
+
+<button onclick="guess('feliz')">Feliz</button>
+<button onclick="guess('triste')">Triste</button>
+<button onclick="guess('enojado')">Enojado</button>
+
+<br>
+
+<button onclick="next('city')">Volver</button>
+
+</div>
+
+<script>
+
+/* PUNTOS */
+
+let score=0
+
+function addScore(n){
+
+score+=n
+
+document.getElementById("score").innerText=score
+
+}
+
+/* CAMBIAR PANTALLA */
+
+function next(id){
+
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"))
+
+document.getElementById(id).classList.add("active")
+
+}
+
+/* HEROE */
+
+function setHero(h){
+
+document.getElementById("avatar").innerText=h
+
+}
+
+/* MEMORIA */
+
+function startMemory(){
+
+next('memory')
+
+let cards=[
+"🧠","🧠",
+"⚡","⚡",
+"💡","💡",
+"🔬","🔬",
+"🧬","🧬",
+"🎮","🎮",
+"⭐","⭐",
+"🚀","🚀"
+]
+
+cards.sort(()=>0.5-Math.random())
+
+let grid=document.getElementById("memoryGrid")
+grid.innerHTML=""
+
+let firstCard=null
+let secondCard=null
+let lock=false
+
+cards.forEach(symbol=>{
+
+let cell=document.createElement("div")
+cell.className="cell"
+cell.dataset.value=symbol
+
+cell.onclick=function(){
+
+if(lock) return
+if(cell.innerText!="") return
+
+cell.innerText=symbol
+
+if(!firstCard){
+
+firstCard=cell
+return
+
+}
+
+secondCard=cell
+lock=true
+
+if(firstCard.dataset.value===secondCard.dataset.value){
+
+comicEffect()
+addScore(5)
+
+firstCard=null
+secondCard=null
+lock=false
+
+}else{
+
+setTimeout(()=>{
+
+firstCard.innerText=""
+secondCard.innerText=""
+
+firstCard=null
+secondCard=null
+lock=false
+
+},800)
+
+}
+
+}
+
+grid.appendChild(cell)
+
+})
+
+}
+
+/* SOPA */
+
+let words=["CEREBRO","AUTISMO","PODER","MENTE"]
+
+let villains={
+"CEREBRO":"🦹 Villano Caos",
+"AUTISMO":"🦹 Villano Confusión",
+"PODER":"🦹 Villano Ruido",
+"MENTE":"🦹 Villano Distracción"
+}
+
+let gridLetters=[
+"C","E","R","E","B","R","O","A","B","C",
+"A","U","K","I","S","L","O","D","E","F",
+"P","U","D","E","F","G","H","I","J","K",
+"O","E","T","T","E","L","M","N","O","P",
+"D","R","S","I","U","V","W","X","Y","Z",
+"E","B","C","D","S","F","G","H","I","J",
+"R","L","M","N","O","M","Q","R","S","T",
+"U","V","W","X","Y","Z","O","B","C","D",
+"E","F","G","H","I","J","K","L","M","N",
+"O","P","Q","R","M","E","N","T","E","X"
+]
+
+let selected=[]
+
+function startWords(){
+
+next('words')
+
+let grid=document.getElementById("wordgrid")
+grid.innerHTML=""
+
+let list=document.getElementById("wordList")
+list.innerHTML=""
+
+words.forEach(w=>{
+let div=document.createElement("div")
+div.innerText=villains[w]+" → "+w
+list.appendChild(div)
+})
+
+selected=[]
+
+gridLetters.forEach(letter=>{
+
+let cell=document.createElement("div")
+cell.className="wordcell"
+cell.innerText=letter
+
+cell.onclick=function(){
+
+cell.classList.toggle("selected")
+
+if(cell.classList.contains("selected")){
+selected.push(letter)
+}else{
+selected.pop()
+}
+
+checkWord()
+
+}
+
+grid.appendChild(cell)
+
+})
+
+}
+
+
+
+function checkWord(){
+
+let attempt=selected.join("")
+
+if(words.includes(attempt)){
+
+document.querySelectorAll(".selected").forEach(c=>{
+c.classList.remove("selected")
+c.classList.add("found")
+})
+
+comicEffect()
+
+addScore(10)
+
+selected=[]
+
+}
+
+if(attempt.length>8){
+
+document.querySelectorAll(".selected").forEach(c=>{
+c.classList.remove("selected")
+})
+
+selected=[]
+
+}
+
+}
+
+
+
+function comicEffect(){
+
+let sounds=["💥 POW!","⚡ BAM!","🔥 BOOM!","💫 ZAP!"]
+
+let sound=sounds[Math.floor(Math.random()*sounds.length)]
+
+let comic=document.createElement("div")
+comic.className="comic"
+comic.innerText=sound
+
+document.body.appendChild(comic)
+
+setTimeout(()=>{
+comic.remove()
+},1200)
+
+}
+
+/* EMOCIONES */
+
+function startEmotion(){
+
+next('emotion')
+
+let faces=["🙂","😢","😠"]
+
+let random=faces[Math.floor(Math.random()*faces.length)]
+
+document.getElementById("face").innerText=random
+
+}
+
+function guess(ans){
+
+let face=document.getElementById("face").innerText
+
+let correct=""
+
+if(face=="🙂") correct="feliz"
+if(face=="😢") correct="triste"
+if(face=="😠") correct="enojado"
+
+if(ans==correct){
+
+alert("¡Correcto!")
+addScore(5)
+
+}else{
+
+alert("Intenta otra vez")
+
+}
+
+}
+
+/* TEXTO ANIMADO */
+
+let text="Había una vez un niño con un cerebro muy especial.\n\nSu cerebro podía ver detalles que otros no veían.\nPodía concentrarse profundamente.\nY aprender cosas increíbles.\n\nUn día descubrió que eso podía convertirlo en un superhéroe."
+
+let i=0
+
+function typeWriter(){
+
+if(i<text.length){
+
+document.getElementById("story").innerHTML+=text.charAt(i)
+
+i++
+
+setTimeout(typeWriter,40)
+
+}
+
+}
+
+typeWriter()
+
+/* CEREBRO INTERACTIVO */
+
+function toggleBrain(id){
+
+let section=document.getElementById(id)
+
+if(section.style.display==="block"){
+
+section.style.display="none"
+
+}else{
+
+section.style.display="block"
+
+}
+
+}
+
+let villainsPowers=[
+{
+villain:"🦹",
+power:"🔎 PODER: Detectar detalles\n\nTu cerebro puede notar cosas que otros no ven. Esto ocurre porque algunas redes del cerebro procesan la información con más precisión."
+},
+{
+villain:"👾",
+power:"🧠 PODER: Memoria increíble\n\nTu cerebro puede recordar mucha información sobre temas que te interesan."
+},
+{
+villain:"🤖",
+power:"🎮 PODER: Concentración profunda\n\nLos ganglios basales ayudan a concentrarte durante mucho tiempo en algo que te gusta."
+},
+{
+villain:"👹",
+power:"📚 PODER: Aprendizaje especial\n\nTu cerebro puede aprender profundamente sobre temas que te apasionan."
+}
+]
+
+let currentVillain=0
+
+function startPowers(){
+
+currentVillain=0
+
+spawnVillain()
+
+}
+
+function spawnVillain(){
+
+let area=document.getElementById("villainArea")
+
+let text=document.getElementById("powerText")
+
+text.innerHTML=""
+
+if(currentVillain>=villainsPowers.length){
+
+text.innerHTML="🏆 MISIÓN COMPLETADA\n\nDescubriste todos tus poderes"
+
+return
+
+}
+
+area.innerHTML=""
+
+let enemy=document.createElement("div")
+
+enemy.innerText=villainsPowers[currentVillain].villain
+
+enemy.style.cursor="pointer"
+
+enemy.onclick=function(){
+
+comicEffect()
+
+enemy.innerText="💥"
+
+addScore(10)
+
+setTimeout(()=>{
+
+document.getElementById("powerText").innerText=villainsPowers[currentVillain].power
+
+currentVillain++
+
+setTimeout(spawnVillain,10500)
+
+},500)
+
+}
+
+area.appendChild(enemy)
+
+}
+
+</script>
+
+</body>
+</html>
